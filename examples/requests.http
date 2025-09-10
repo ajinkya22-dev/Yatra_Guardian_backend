@@ -1,0 +1,61 @@
+### Base variables
+@baseUrl = http://localhost:5000
+@token = REPLACE_WITH_JWT_TOKEN
+
+### 1. Signup (creates a new user and returns token)
+POST {{baseUrl}}/api/auth/signup
+Content-Type: application/json
+
+{
+  "name": "Ajinkya Pathak",
+  "email": "ajinkya.pathak@example.com",
+  "password": "StrongPass123!"
+}
+
+### 2. Login (retrieve token for existing user)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "ajinkya.pathak@example.com",
+  "password": "StrongPass123!"
+}
+
+### After login copy the token into @token above.
+
+### 3. Create Trip (uses Bearer token)
+POST {{baseUrl}}/api/trips
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "userId": "user_1757436549640_sfpvgce3e",
+  "title": "Goa Beach Break",
+  "destination": "Goa, India",
+  "startDate": "2025-10-01",
+  "endDate": "2025-10-05"
+}
+
+### 4. List Trips for a User
+GET {{baseUrl}}/api/trips/user/user_1757436549640_sfpvgce3e
+Authorization: Bearer {{token}}
+
+### 5. Add a Member to a Trip (replace :tripId with actual id from createTrip response)
+POST {{baseUrl}}/api/trips/trip_SAMPLE_ID/add-user
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "ownerUserId": "user_1757436549640_sfpvgce3e",
+  "memberEmail": "friend@example.com"
+}
+
+### 6. Create Group (if group endpoints exist)
+POST {{baseUrl}}/api/groups
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Friends Travel Group",
+  "ownerUserId": "user_1757436549640_sfpvgce3e"
+}

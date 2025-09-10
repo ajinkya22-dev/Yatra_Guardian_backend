@@ -1,0 +1,75 @@
+{
+  "info": {
+    "name": "Yatra Guardian API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "item": [
+    {
+      "name": "Signup",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "url": { "raw": "{{baseUrl}}/api/auth/signup", "host": ["{{baseUrl}}"], "path": ["api","auth","signup"] },
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Ajinkya Pathak\",\n  \"email\": \"ajinkya.pathak@example.com\",\n  \"password\": \"StrongPass123!\"\n}" }
+      }
+    },
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api","auth","login"] },
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"ajinkya.pathak@example.com\",\n  \"password\": \"StrongPass123!\"\n}" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const res = pm.response.json();",
+              "if(res.token){ pm.collectionVariables.set('token', res.token); }"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create Trip",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": { "raw": "{{baseUrl}}/api/trips", "host": ["{{baseUrl}}"], "path": ["api","trips"] },
+        "body": { "mode": "raw", "raw": "{\n  \"userId\": \"user_1757436549640_sfpvgce3e\",\n  \"title\": \"Goa Beach Break\",\n  \"destination\": \"Goa, India\",\n  \"startDate\": \"2025-10-01\",\n  \"endDate\": \"2025-10-05\"\n}" }
+      }
+    },
+    {
+      "name": "List User Trips",
+      "request": {
+        "method": "GET",
+        "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ],
+        "url": { "raw": "{{baseUrl}}/api/trips/user/user_1757436549640_sfpvgce3e", "host": ["{{baseUrl}}"], "path": ["api","trips","user","user_1757436549640_sfpvgce3e"] }
+      }
+    },
+    {
+      "name": "Add User To Trip",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": { "raw": "{{baseUrl}}/api/trips/trip_SAMPLE_ID/add-user", "host": ["{{baseUrl}}"], "path": ["api","trips","trip_SAMPLE_ID","add-user"] },
+        "body": { "mode": "raw", "raw": "{\n  \"ownerUserId\": \"user_1757436549640_sfpvgce3e\",\n  \"memberEmail\": \"friend@example.com\"\n}" }
+      }
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "token", "value": "" }
+  ]
+}
