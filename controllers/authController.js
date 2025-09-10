@@ -50,8 +50,36 @@ exports.login = async (req, res) => {
 
 // Google/Microsoft login handled by passport → return JWT
 exports.oauthCallback = (req, res) => {
-  const token = generateToken(req.user);
-  const provider = req.user.googleId ? "google" : "microsoft";
-  res.json({ success: true, provider, token, user: req.user });
+  try {
+    const token = generateToken(req.user);
+    const provider = req.user.googleId ? "google" : "microsoft";
+    
+    // Get the redirect_uri from the session or query params
+    const redirectUri = req.session?.redirectUri || req.query.redirect_uri;
+    
+    console.log("[OAuth Callback] Token generated:", token.substring(0, 20) + "...");
+    console.log("[OAuth Callback] Redirect URI:", redirectUri);
+    
+    if (redirectUri && redirectUri.startsWith('yatraguardian://')) {
+      // Mobile app callback - redirect with token
+      const callbackUrl = `${redirectUri}?token=${encodeURIComponent(token)}&provider=${provider}`;
+      console.log("[OAuth Callback] Redirecting to mobile app:", callbackUrl);
+      return res.redirect(callbackUrl);
+    } else {
+      // Web/default response - return JSON
+      console.log("[OAuth Callback] Returning JSON response");
+      return res.json({ success: true, provider, token, user: req.user });
+    }
+  } catch (error) {
+    console.error("[OAuth Callback] Error:", error);
+    const redirectUri = req.session?.redirectUri || req.query.redirect_uri;
+    
+    if (redirectUri && redirectUri.startsWith('yatraguardian://')) {
+      const errorUrl = `${redirectUri}?error=${encodeURIComponent(error.message)}`;
+      return res.redirect(errorUrl);
+    } else {
+      return res.status(500).json({ error: error.message });
+    }
+  }
 };
 
